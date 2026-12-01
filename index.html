@@ -8,6 +8,7 @@
 :root{
   --bg:#080b0e; --panel:#0f151a; --panel2:#131b22; --line:#1e2a33;
   --txt:#dbe6ee; --mut:#78899a; --ac:#35e08a; --ac2:#4aa8ff; --warn:#ffb020; --bad:#ff5d6c;
+  --onion:#b98cff;
   --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
 }
 *{box-sizing:border-box}
@@ -21,7 +22,7 @@ h1{font-size:19px;margin:0;letter-spacing:2px;font-weight:600}
 h1 span{color:var(--ac)}
 .sub{color:var(--mut);font-size:11px;letter-spacing:1px;text-transform:uppercase}
 .tag{margin-left:auto;font-size:10px;color:var(--mut);border:1px solid var(--line);padding:5px 9px;border-radius:20px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-bottom:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-bottom:18px}
 .field{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
 .field label{display:block;font-size:10px;color:var(--mut);letter-spacing:1.4px;text-transform:uppercase;margin-bottom:6px}
 .field input{width:100%;background:transparent;border:0;outline:0;color:var(--txt);font:16px var(--mono);padding:2px 0}
@@ -37,14 +38,20 @@ button.ghost{background:transparent}
 .out{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:18px;min-height:52px;font-size:12.5px;white-space:pre-wrap;word-break:break-word}
 .out:empty{display:none}
 h2{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--mut);margin:26px 0 10px;
-  padding-bottom:7px;border-bottom:1px dashed var(--line);display:flex;align-items:center;gap:10px}
+  padding-bottom:7px;border-bottom:1px dashed var(--line);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 h2 b{color:var(--ac2);font-weight:400}
+h2 .dot{width:7px;height:7px;border-radius:50%;background:var(--onion);box-shadow:0 0 8px var(--onion)}
 .links{display:grid;grid-template-columns:repeat(auto-fill,minmax(196px,1fr));gap:8px}
 a.lk{display:block;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:9px 11px;
-  text-decoration:none;color:var(--txt);font-size:11.5px;line-height:1.35;transition:.14s}
+  text-decoration:none;color:var(--txt);font-size:11.5px;line-height:1.35;transition:.14s;position:relative}
 a.lk:hover{border-color:var(--ac);background:var(--panel2)}
-a.lk b{display:block;font-size:12px;margin-bottom:2px}
+a.lk b{display:block;font-size:12px;margin-bottom:2px;padding-right:38px}
 a.lk i{color:var(--mut);font-style:normal;font-size:10px}
+a.lk.onion{border-color:#2a2340}
+a.lk.onion:hover{border-color:var(--onion)}
+a.lk.onion b{color:#d9c9ff}
+.badge{position:absolute;top:8px;right:9px;font-size:8.5px;letter-spacing:.8px;padding:2px 5px;
+  border-radius:4px;border:1px solid var(--onion);color:var(--onion);background:#150f22}
 .kv{display:flex;gap:8px;padding:3px 0;font-size:12.5px}
 .kv span:first-child{color:var(--mut);min-width:120px;flex-shrink:0}
 .kv span:last-child{color:var(--txt);word-break:break-all}
@@ -56,6 +63,10 @@ details input{width:100%;background:var(--bg);border:1px solid var(--line);borde
 .note{font-size:11px;color:var(--mut);margin-top:8px;line-height:1.6}
 footer{margin-top:34px;border-top:1px solid var(--line);padding-top:14px;font-size:10.5px;color:#4d5c69}
 .hidden{display:none}
+#toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,26px);opacity:0;transition:.22s;
+  background:#1a1430;border:1px solid var(--onion);color:#e2d5ff;padding:10px 16px;border-radius:8px;
+  font:11.5px var(--mono);pointer-events:none;z-index:99}
+#toast.on{opacity:1;transform:translate(-50%,0)}
 </style>
 </head>
 <body>
@@ -65,7 +76,7 @@ footer{margin-top:34px;border-top:1px solid var(--line);padding-top:14px;font-si
   <div class="logo">R</div>
   <div>
     <h1>RADAR <span>OSINT BR</span></h1>
-    <div class="sub">telefone · nome · cpf · cnpj</div>
+    <div class="sub">telefone · nome · cpf · cnpj · email · onion</div>
   </div>
   <div class="tag">100% client-side · sem login</div>
 </header>
@@ -75,6 +86,7 @@ footer{margin-top:34px;border-top:1px solid var(--line);padding-top:14px;font-si
   <div class="field"><label>Nome completo</label><input id="nome" placeholder="Fulano de Tal Silva" autocomplete="off"></div>
   <div class="field"><label>CPF</label><input id="cpf" placeholder="000.000.000-00" autocomplete="off"></div>
   <div class="field"><label>CNPJ (sócios)</label><input id="cnpj" placeholder="00.000.000/0000-00" autocomplete="off"></div>
+  <div class="field"><label>E-mail</label><input id="mail" placeholder="alvo@dominio.com" autocomplete="off"></div>
 </div>
 
 <div class="row">
@@ -109,6 +121,15 @@ footer{margin-top:34px;border-top:1px solid var(--line);padding-top:14px;font-si
   <h2>07 · Ferramentas de terceiros <b>motor próprio</b></h2>
   <div class="links" id="g-ext"></div>
 
+  <h2>08 · Vazamentos <b>credenciais e bases queimadas</b></h2>
+  <div class="links" id="g-leak"></div>
+
+  <h2>09 · Submundo e Telegram <b>canal, alias, base cinza</b></h2>
+  <div class="links" id="g-dark"></div>
+
+  <h2><span class="dot"></span>10 · Tor e .onion <b>clique copia o endereço</b></h2>
+  <div class="links" id="g-onion"></div>
+
 </div>
 
 <details>
@@ -117,17 +138,22 @@ footer{margin-top:34px;border-top:1px solid var(--line);padding-top:14px;font-si
   <div class="note">Sem chave, o CPF só é validado pelo dígito verificador e você usa os links manuais. Com chave, o painel retorna nome, gênero e data de nascimento direto. A chave fica salva apenas neste navegador.</div>
 </details>
 
+<details>
+  <summary>Como usar a camada onion</summary>
+  <div class="note">Endereço .onion não resolve em Chrome ou Safari. Instale o Tor Browser (link na seção 10), abra, cole o endereço copiado e aguarde. Não faça login em conta pessoal dentro do Tor sem necessidade. Mercado e serviço onion mudam de endereço com frequência: só confie no que aparecer em dark.fail ou tor.taxi, nunca em endereço mandado por Telegram ou print.</div>
+</details>
+
 <footer>
-RADAR é um agregador: ele monta a URL de cada fonte com o dado digitado. Nenhum dado sai deste navegador além das chamadas às APIs públicas (BrasilAPI, cpfhub) e das páginas que você abrir.
+RADAR é um agregador: ele monta a URL de cada fonte com o dado digitado. Nenhum dado sai deste navegador além das chamadas às APIs públicas (BrasilAPI, cpfhub) e das páginas que você abrir. Bases de vazamento em geral exigem cadastro gratuito.
 </footer>
 </div>
+<div id="toast"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/libphonenumber-js@1.11.17/max.min.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const digits = s => (s || '').replace(/\D/g, '');
 const out = $('out');
-let report = {};
 
 /* ---------- máscaras ---------- */
 $('tel').addEventListener('input', e => {
@@ -151,22 +177,24 @@ function cpfValid(c){
   if (c.length !== 11 || /^(\d)\1{10}$/.test(c)) return false;
   let s = 0;
   for (let i = 0; i < 9; i++) s += +c[i] * (10 - i);
-  let d1 = (s * 10) % 11 % 10;
-  if (d1 !== +c[9]) return false;
+  if ((s * 10) % 11 % 10 !== +c[9]) return false;
   s = 0;
   for (let i = 0; i < 10; i++) s += +c[i] * (11 - i);
   return ((s * 10) % 11 % 10) === +c[10];
 }
 function cnpjValid(c){
   if (c.length !== 14 || /^(\d)\1{13}$/.test(c)) return false;
-  const calc = (base, w) => {
-    let s = 0;
-    for (let i = 0; i < base.length; i++) s += +base[i] * w[i];
-    const r = s % 11;
-    return r < 2 ? 0 : 11 - r;
-  };
+  const calc = (b, w) => { let s = 0; for (let i = 0; i < b.length; i++) s += +b[i] * w[i];
+    const r = s % 11; return r < 2 ? 0 : 11 - r; };
   const w1 = [5,4,3,2,9,8,7,6,5,4,3,2], w2 = [6,5,4,3,2,9,8,7,6,5,4,3,2];
   return calc(c.slice(0,12), w1) === +c[12] && calc(c.slice(0,13), w2) === +c[13];
+}
+
+/* ---------- toast ---------- */
+let tt;
+function toast(msg){
+  const t = $('toast'); t.textContent = msg; t.classList.add('on');
+  clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 2200);
 }
 
 /* ---------- links ---------- */
@@ -174,11 +202,23 @@ const enc = encodeURIComponent;
 function link(el, title, desc, url){
   const a = document.createElement('a');
   a.className = 'lk'; a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer';
-  a.innerHTML = `<b></b><i></i>`;
+  a.innerHTML = '<b></b><i></i>';
   a.querySelector('b').textContent = title;
   a.querySelector('i').textContent = desc;
   el.appendChild(a);
-  return a;
+}
+function onion(el, title, desc, host){
+  const a = document.createElement('a');
+  a.className = 'lk onion'; a.href = 'http://' + host; a.dataset.onion = host;
+  a.innerHTML = '<span class="badge">ONION</span><b></b><i></i>';
+  a.querySelector('b').textContent = title;
+  a.querySelector('i').textContent = desc;
+  a.addEventListener('click', ev => {
+    ev.preventDefault();
+    navigator.clipboard.writeText(host);
+    toast('onion copiado — abra no Tor Browser');
+  });
+  el.appendChild(a);
 }
 
 function build(){
@@ -186,10 +226,12 @@ function build(){
   const nome = $('nome').value.trim();
   const cpf = digits($('cpf').value);
   const cnpj = digits($('cnpj').value);
+  const mail = $('mail').value.trim();
   const wa = tel.length >= 10 ? '55' + tel : '';
-  const q = nome || cpf || tel;
+  const q = nome || cpf || tel || mail;
 
-  ['g-wa','g-rep','g-tec','g-nome','g-fam','g-dork','g-ext'].forEach(id => $(id).innerHTML = '');
+  ['g-wa','g-rep','g-tec','g-nome','g-fam','g-dork','g-ext','g-leak','g-dark','g-onion']
+    .forEach(id => $(id).innerHTML = '');
   $('sections').classList.remove('hidden');
 
   if (wa){
@@ -210,7 +252,7 @@ function build(){
     link($('g-tec'), 'OSINTsearch', 'contas vinculadas', `https://osintsearch.org/phone-number-lookup`);
     link($('g-tec'), 'NumLookup', 'consulta reversa', `https://www.numlookup.com/`);
     link($('g-tec'), 'Truecaller', 'nome colaborativo', `https://www.truecaller.com/search/br/${tel}`);
-    link($('g-tec'), 'Have I Been Zucked', 'vazamento do Facebook', `https://haveibeenzuckered.com/`);
+    link($('g-leak'), 'Have I Been Zucked', 'vazamento do Facebook', `https://haveibeenzuckered.com/`);
     link($('g-ext'), 'PhoneInfoga demo', 'scanner completo', `https://phoneinfoga.net/`);
     link($('g-ext'), 'Pi-Recon', 'orquestrador GUI', `https://pi-recon.streamlit.app/`);
     link($('g-ext'), 'ignorant (GitHub)', 'conta em serviços', `https://github.com/megadose/ignorant`);
@@ -222,6 +264,23 @@ function build(){
     link($('g-nome'), 'Escavador por CPF', 'processos', `https://www.escavador.com/busca?q=${cpf}`);
     link($('g-nome'), 'JusBrasil por CPF', 'processos', `https://www.jusbrasil.com.br/busca?q=${cpf}`);
     link($('g-nome'), 'Portal da Transparência', 'vínculo público', `https://www.portaltransparencia.gov.br/pessoa-fisica/busca/lista?termo=${cpf}`);
+    link($('g-leak'), 'DeHashed por CPF', 'bases queimadas', `https://dehashed.com/search?query=${cpf}`);
+    link($('g-leak'), 'LeakCheck por CPF', 'credenciais', `https://leakcheck.io/?query=${cpf}`);
+    link($('g-dark'), 'Datalake', 'base cadastral BR', `https://datalake.com.br/`);
+  }
+  if (mail){
+    link($('g-leak'), 'Have I Been Pwned', 'e-mail em vazamentos', `https://haveibeenpwned.com/account/${enc(mail)}`);
+    link($('g-leak'), 'DeHashed', 'credenciais e senhas', `https://dehashed.com/search?query=${enc(mail)}`);
+    link($('g-leak'), 'LeakCheck', 'senhas expostas', `https://leakcheck.io/?query=${enc(mail)}`);
+    link($('g-leak'), 'Leak-Lookup', 'multi-base', `https://leak-lookup.com/search?q=${enc(mail)}`);
+    link($('g-leak'), 'IntelligenceX', 'darknet e paste', `https://intelx.io/?s=${enc(mail)}`);
+    link($('g-leak'), 'Snusbase', 'combos', `https://snusbase.com/`);
+    link($('g-leak'), 'Scylla', 'bases antigas', `https://scylla.so/`);
+    link($('g-leak'), 'BreachDirectory', 'hash e senha', `https://breachdirectory.org/`);
+    link($('g-leak'), 'Firefox Monitor', 'alerta da Mozilla', `https://monitor.mozilla.org/`);
+    link($('g-dark'), 'Epieos', 'contas Google', `https://epieos.com/?q=${enc(mail)}`);
+    link($('g-dork'), 'E-mail no Google', 'exposição', `https://www.google.com/search?q=%22${enc(mail)}%22`);
+    link($('g-dork'), 'Pastes', 'colagens públicas', `https://www.google.com/search?q=%22${enc(mail)}%22+site%3Apastebin.com`);
   }
   if (nome){
     link($('g-nome'), 'Escavador por nome', 'processos e diários', `https://www.escavador.com/busca?q=${enc(nome)}`);
@@ -231,21 +290,44 @@ function build(){
     link($('g-fam'), 'Registro Civil', 'nascimento, casamento, óbito', `https://transparencia.registrocivil.org.br/pesquisa-registro`);
     link($('g-fam'), 'Facebook pessoas', 'rede de contatos', `https://www.facebook.com/search/people/?q=${enc(nome)}`);
     link($('g-fam'), 'Diário Oficial', 'atos e nomeações', `https://www.in.gov.br/consulta/-/buscar/dou?q=${enc(nome)}`);
+    link($('g-dark'), 'Sinesp Cidadão', 'consulta pública', `https://www.sinesp.gov.br/`);
     link($('g-dork'), 'Google exato', 'nome entre aspas', `https://www.google.com/search?q=%22${enc(nome)}%22`);
-    link($('g-dork'), 'Google + cidade', 'recorte local', `https://www.google.com/search?q=%22${enc(nome)}%22+${enc(dddCity || 'Brasil')}`);
+    link($('g-dork'), 'Google + estado', 'recorte local', `https://www.google.com/search?q=%22${enc(nome)}%22+${enc(dddCity || 'Brasil')}`);
     link($('g-dork'), 'Bing', 'índice alternativo', `https://www.bing.com/search?q=%22${enc(nome)}%22`);
     link($('g-dork'), 'Instagram', 'perfis', `https://www.google.com/search?q=site%3Ainstagram.com+%22${enc(nome)}%22`);
     link($('g-dork'), 'PDFs públicos', 'documentos', `https://www.google.com/search?q=%22${enc(nome)}%22+filetype%3Apdf`);
     link($('g-dork'), 'CPF + nome', 'cruzamento', `https://www.google.com/search?q=%22${enc(nome)}%22+%22${cpf || 'cpf'}%22`);
+    link($('g-dark'), 'Maigret por nome', 'rastro de alias', `https://github.com/soxoj/maigret`);
   }
   if (cnpj){
     link($('g-fam'), 'CNPJ aberto', 'sócios e endereço', `https://cnpja.com/office/${cnpj}`);
-    link($('g-fam'), 'OpenCNPJ', 'quadro societário', `https://opencnpj.com.br/consulta/${cnpj}`);
+    link($('g-fam'), 'OpenCNPJ', 'quadro societário', `https://open.cnpgj.com.br`);
   }
+
+  /* ---- sempre visível: submundo e tor ---- */
   link($('g-ext'), 'The OSINT Toolbox', 'lista curada', `https://github.com/The-Osint-Toolbox/Telephone-OSINT`);
   link($('g-ext'), 'OSINT UI (20 tools)', 'catálogo', `https://osint-ui.com/en/tools`);
 
-  report = { tel, nome, cpf, cnpj, wa };
+  link($('g-dark'), 'Sherlock', 'username em 400 sites', `https://github.com/sherlock-project/sherlock`);
+  link($('g-dark'), 'WhatsMyName', 'username, web', `https://whatsmyname.app/`);
+  link($('g-dark'), 'holehe', 'e-mail em 120 serviços', `https://github.com/megadose/holehe`);
+  link($('g-dark'), 'GHunt', 'pegada Google', `https://github.com/mxrch/GHunt`);
+  link($('g-dark'), 'TelegramDB', 'canais e grupos', `https://telegramdb.org/`);
+  link($('g-dark'), 'TGStat', 'estatística de canal', `https://tgstat.com/`);
+  link($('g-dark'), 'Telemetr', 'análise de canal', `https://telemetr.io/`);
+  link($('g-dark'), 'Tor.taxi', 'diretório vivo', `https://tor.taxi/`);
+  link($('g-dark'), 'Dark.fail', 'verificação de onion', `https://dark.fail/`);
+
+  link($('g-onion'), 'Tor Browser', 'instalar primeiro', `https://www.torproject.org/download/`);
+  link($('g-onion'), 'Ahmia (clearnet)', 'índice de onion', `https://ahmia.fi/`);
+  onion($('g-onion'), 'Ahmia', 'buscador de onion', 'juhanurmihxlp77nkq76byazcldy2hlmovfu2epvl5ankdibsot4csyd.onion');
+  onion($('g-onion'), 'DuckDuckGo', 'busca sem log', 'duckduckgogg42xjoc72x3sjasowoarfbgcmvfimaftt6twagswzczad.onion');
+  onion($('g-onion'), 'Torch', 'índice antigo', 'torchdeedp3i2jigzjdmfpn5ttjhthh5wbmda2rr3jvqjg5p77c54dqd.onion');
+  onion($('g-onion'), 'Hidden Wiki', 'catálogo', 'zqktlwiuavvvqqt4ybvgvi7tyo4hjl5xgfuvpdf6otjiycgwqbym2qad.onion');
+  onion($('g-onion'), 'Tor Project', 'site oficial', '2gzyxa5ihm7nsggfxnu52rck2vv4rvmdlkiu3zzui5du4xyclen53wid.onion');
+  onion($('g-onion'), 'ProPublica', 'jornalismo', 'p53lf57qovyuvwsc6xnrppyply3vtqm7l6pcobkmyqsiofyeznfu5uqd.onion');
+  onion($('g-onion'), 'Facebook', 'espelho onion', 'facebookwkhpilnemxj7asaniu7vnjjbiltxjqhye3mhbshg7kx5tfyd.onion');
+  onion($('g-onion'), 'Proton Mail', 'espelho onion', 'protonmailrmez3lotccipshtkleegetolb73fuirgj7r4o4vfu7ozyd.onion');
 }
 
 /* ---------- análise local ---------- */
@@ -256,8 +338,10 @@ async function analyze(){
   const cpf = digits($('cpf').value);
   const cnpj = digits($('cnpj').value);
   const nome = $('nome').value.trim();
+  const mail = $('mail').value.trim();
 
   if (nome) lines.push(['Nome', nome]);
+  if (mail) lines.push(['E-mail', mail]);
 
   if (cpf){
     lines.push(['CPF', cpf.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4')]);
@@ -267,16 +351,13 @@ async function analyze(){
       lines.push(['Receita', 'consultando...', 'wn']);
       try{
         const r = await fetch(`https://api.cpfhub.io/cpf/${cpf}`, { headers: { 'x-api-key': tk } });
-        const j = await r.json();
-        const d = j.data || j;
+        const j = await r.json(); const d = j.data || j;
         if (d.nome) lines.push(['Nome no CPF', d.nome, 'ok']);
         if (d.data_nascimento) lines.push(['Nascimento', d.data_nascimento, 'ok']);
         if (d.genero) lines.push(['Gênero', d.genero, 'ok']);
         if (!d.nome) lines.push(['Receita', 'sem retorno (chave ou cota)', 'wn']);
       }catch(e){ lines.push(['Receita', 'falha na consulta', 'no']); }
-    } else if (!tk){
-      lines.push(['Receita', 'adicione chave para nome/nascimento', 'wn']);
-    }
+    } else if (!tk) lines.push(['Receita', 'adicione chave para nome/nascimento', 'wn']);
   }
 
   if (tel){
@@ -295,8 +376,7 @@ async function analyze(){
     try{
       const r = await fetch(`https://brasilapi.com.br/api/ddd/v1/${ddd}`);
       if (r.ok){
-        const j = await r.json();
-        dddCity = j.state;
+        const j = await r.json(); dddCity = j.state;
         lines.push(['DDD', `${ddd} · ${j.state}`]);
         lines.push(['Cidades do DDD', j.cities.slice(0, 12).join(', ') + (j.cities.length > 12 ? ` +${j.cities.length - 12}` : '')]);
       }
@@ -312,20 +392,15 @@ async function analyze(){
         lines.push(['Razão social', j.razao_social || '-', 'ok']);
         lines.push(['Situação', j.descricao_situacao_cadastral || '-']);
         lines.push(['Endereço', [j.logradouro, j.numero, j.municipio, j.uf].filter(Boolean).join(', ')]);
-        if (j.qsa && j.qsa.length){
+        if (j.qsa && j.qsa.length)
           lines.push(['SÓCIOS', j.qsa.map(s => `${s.nome_socio} (${s.qualificacao_socio})`).join(' | '), 'ok']);
-        }
-        (j.qsa || []).forEach(s => {
-          if (s.nome_socio) link($('g-fam'), `Sócio: ${s.nome_socio.slice(0, 26)}`, 'buscar nome', `https://www.google.com/search?q=%22${enc(s.nome_socio)}%22`);
-        });
       } else lines.push(['CNPJ', 'não encontrado', 'wn']);
     }catch(e){ lines.push(['CNPJ', 'falha na consulta', 'no']); }
   }
 
   out.innerHTML = '';
   lines.forEach(([k, v, cls]) => {
-    const d = document.createElement('div');
-    d.className = 'kv';
+    const d = document.createElement('div'); d.className = 'kv';
     const a = document.createElement('span'); a.textContent = k;
     const b = document.createElement('span'); b.textContent = v; if (cls) b.className = cls;
     d.append(a, b); out.appendChild(d);
@@ -336,20 +411,20 @@ async function analyze(){
 $('btnInfo').onclick = async () => { await analyze(); build(); };
 $('btnRun').onclick = async () => {
   await analyze(); build();
-  const anchors = [...document.querySelectorAll('a.lk')];
+  const anchors = [...document.querySelectorAll('a.lk:not(.onion)')];
   anchors.slice(0, 14).forEach((a, i) => setTimeout(() => window.open(a.href, '_blank'), i * 220));
   if (anchors.length > 14) out.insertAdjacentHTML('beforeend',
-    `<div class="kv"><span>Nota</span><span class="wn">${anchors.length - 14} links não abertos automaticamente — use os cartões.</span></div>`);
+    `<div class="kv"><span>Nota</span><span class="wn">${anchors.length - 14} links não abertos automaticamente — use os cartões. Onion só copia.</span></div>`);
 };
 $('btnCopy').onclick = () => {
   const txt = out.innerText + '\n\nLINKS:\n' +
-    [...document.querySelectorAll('a.lk')].map(a => `${a.querySelector('b').textContent}: ${a.href}`).join('\n');
+    [...document.querySelectorAll('a.lk')].map(a => `${a.querySelector('b').textContent}: ${a.dataset.onion || a.href}`).join('\n');
   navigator.clipboard.writeText(txt);
   $('btnCopy').textContent = 'Copiado';
   setTimeout(() => $('btnCopy').textContent = 'Copiar dossiê', 1400);
 };
 $('btnClear').onclick = () => {
-  ['tel','nome','cpf','cnpj'].forEach(id => $(id).value = '');
+  ['tel','nome','cpf','cnpj','mail'].forEach(id => $(id).value = '');
   out.innerHTML = ''; $('sections').classList.add('hidden');
 };
 $('token').value = localStorage.getItem('radar_token') || '';
